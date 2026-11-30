@@ -186,8 +186,8 @@ question: |
   This form does not fit your case
 subquestion: |
   % if signer_role == "tenant":
-  Was the eviction from your home for unpaid rent only? In that kind of case,
-  the landlord has 14 days to file a notice after the judgment or agreement is fully satisfied.
+  Was the eviction from your home for unpaid rent only? If so, your landlord must file a notice.
+  The landlord has 14 days after the judgment or agreement is fully satisfied.
   If the landlord misses that deadline, you can use the tenant’s form below.
   For any other kind of case, ask the clerk which form fits.
   % elif signer_role == "other":
