@@ -154,6 +154,7 @@ subquestion: |
   can change the choice below.
 
   ${ action_button_html(url_action('signer_role'), label=word('Change who will sign'), color='info') }
+
   % if defined('plaintiff_caption'):
   If a name is wrong, you can change it. [Edit filing names](${ url_action('plaintiff_caption') }).
   % endif
