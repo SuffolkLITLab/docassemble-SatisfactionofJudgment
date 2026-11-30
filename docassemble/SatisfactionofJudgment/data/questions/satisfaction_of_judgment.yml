@@ -1,562 +1,360 @@
 ---
 include:
   - docassemble.AssemblyLine:assembly_line.yml
-  - docassemble.MassAccess:massaccess.yml
 ---
 metadata:
-  title: >-
-    Acknowledgement of Satisfaction of Judgment
-  short title: >-
-    Satisfaction of Judgment
-  description: |-
-    This interview helps a plaintiff landlord in Massachusetts file an Acknowledgement of Satisfaction of Judgment.
+  title: Tell the court a rent judgment has been paid
+  short title: Satisfaction of judgment
+  description: |
+    Make an Acknowledgment of Satisfaction of Judgment for a Massachusetts eviction
+    case brought only because rent was unpaid.
   can_I_use_this_form: |
-    If you are a Massachusetts landlord who filed a case against a former tenant and received a judgment for their nonpayment of rent, you can use this form to let the court know that the tenant has since repaid the rent they owed.
+    Use this form if you are the landlord who won a judgment in that case, or their lawyer.
+    The tenant must have fully satisfied the judgment.
   before_you_start: |
-    Before you get started, you will need to know:
-
-    - The court where the rent judgment was issued  
-    - The docket number of the rent judgment case  
-    - The date when the court issued the rent judgment  
-
-  maturity: production
-  estimated_completion_minutes: 15
+    Have the judgment ready. You will need the parties' names, the court division,
+    the docket number, and the date the court entered judgment.
+  maturity: testing
+  estimated_completion_minutes: 10
   estimated_completion_delta: 5
-  LIST_topics: 
-    - "HO-00-00-00-00"
-    - "HO-02-00-00-00"
-    - "HO-06-00-00-00"
+  LIST_topics:
+    - HO-02-00-00-00
   tags:
-    - "HO-00-00-00-00"
-    - "HO-02-00-00-00"
-    - "HO-06-00-00-00"
+    - HO-02-00-00-00
   authors:
     - Nicole Dimitri
-  original_form: []
-  original_form_published_on: ""
-  allowed_courts: 
-    - "Boston Municipal Court"
-    - "District Court"
-    - "Housing Court"
-  typical_role: "plaintiff"
-  al_weaver_version: "1.11.0"
-  generated_on: ""
+  original_form:
+    - https://www.mass.gov/doc/acknowledgment-of-satisfaction-of-judgment/download
+  # The official form lists only its revision month and year.
+  original_form_published_on: "2009-10"
+  allowed_courts:
+    - Boston Municipal Court
+    - District Court
+    - Housing Court
+  typical_role: plaintiff
   languages:
     - en
   jurisdiction: NAM-US-US+MA
-  review_date: 2025-02-18
+  review_date: 2026-11-30
   form_titles:
-    - Satisfaction of Judgment
+    - Acknowledgment of Satisfaction of Judgment
   form_numbers: []
 ---
-code: |
-  # Default country and state settings
-  AL_DEFAULT_COUNTRY = "US"
-  AL_DEFAULT_STATE = "MA"
----
-code: |
-  github_repo_name = 'docassemble-SatisfactionofJudgment'
----
-code: |
-  interview_short_title = "Satisfaction of Judgment"
----
-code: |
-  al_form_type = "existing_case"
-  al_default_role = "plaintiff"
-  al_show_i_know_my_case_role = False
-  al_intro_screen = False
-  user_ask_role = "plaintiff"
-  other_parties.there_are_any = True
----
-id: satisfaction_intro
-section: intro_section
-mandatory: true
-question: |
-  File an Acknowledgment of Satisfaction of Judgment
-subquestion: |
-  This interview helps a plaintiff file an Acknowledgment of Satisfaction of Judgment in Massachusetts.
-
-  **Before you begin, you will need to know:**
-
-  - The court where the rent judgment was issued  
-  - The docket number of the rent judgment case  
-  - The date when the court issued the rent judgment  
-
-  If you are represented by an attorney, they will need to sign their name and provide their BBO number.
-
-  Click **Next** to begin the interview.
-continue button field: satisfaction_intro_done
----
-mandatory: true
-code: |
-  if not defined("satisfaction_intro_done"):
-      satisfaction_intro_done
-  interview_order_satisfaction
----
-id: "satisfaction_intro 2"
-section: intro_section
-mandatory: true
-question: |
-  File an Acknowledgment of Satisfaction of Judgment
-subquestion: |
-  This interview helps a plaintiff file an Acknowledgment of Satisfaction of Judgment in Massachusetts.
-
-  **Before you begin, you will need to know:**
-
-  - The court where the rent judgment was issued  
-  - The docket number of the rent judgment case  
-  - The date when the court issued the rent judgment  
-
-  If you are represented by an attorney, they will need to sign their name and provide their BBO number.
-
-  Click **Next** to begin the interview.
-continue button field: satisfaction_intro_done
----
-mandatory: true
-code: |
-  plaintiffs_list = ", ".join([u.name.full() for u in users.complete_elements()]) if users.complete_elements() else ""
-  defendants_list = ", ".join([o.name.full() for o in other_parties.complete_elements()]) if other_parties.complete_elements() else ""
-
-  users.gather()
-  other_parties.gather()
-  trial_court.division
-  docket_number
-  judgment_date
-  review_satisfaction_of_judgment_done
-
-  interview_order_satisfaction = True  
-
-  users.gather()
-  if users.number_gathered() > 0:
-      users[0].certify_plaintiff  
-      if users[0].certify_plaintiff:  
-          users[0].signature  
-          users[0].signature_date = today()
-
-  if not defined("attorneys.there_are_any"):
-      attorneys.there_are_any = False
-
-  if attorneys.there_are_any:
-      attorneys.gather()
-      if attorneys.number_gathered() > 0:
-          if not defined("attorneys[0].certify_attorney"):
-              attorneys[0].certify_attorney  
-
-          if attorneys[0].certify_attorney:
-              for i in range(len(attorneys.complete_elements())):
-                  if not defined(f"attorneys[{i}].signature"):
-                      attorneys[i].signature
-                  attorneys[i].signature_date = today() if not defined(f"attorneys[{i}].signature_date") else attorneys[i].signature_date
-
-  if all(defined(f"users[{i}].signature") for i in range(len(users.complete_elements()))) and \
-     (not attorneys.there_are_any or (defined("attorneys[0].certify_attorney") and attorneys[0].certify_attorney and all(defined(f"attorneys[{i}].signature") for i in range(len(attorneys.complete_elements()))))):
-      download_ready = True
+imports:
+  - hashlib
+  - json
 ---
 objects:
-  - plaintiffs: ALPeopleList.using(there_are_any=True, complete_attribute="name.first", gather_minimum=1)
-  - defendants: ALPeopleList.using(
-      there_are_any=True, 
-      complete_attribute="name.first",
-      role="defendant",
-      ask_number=True,  
-      target_number=1)
-  - attorneys: ALPeopleList.using(complete_attribute="name.first")
-  - trial_court: ALIndividual.using(there_are_any=True, complete_attribute="division")
----
-sections:
-  - intro_section: Introduction
-  - case_information: Case information
-  - review_satisfaction_of_judgment: Review your answers
-  - plaintiff_certification: Plaintiff certification
-  - attorney_certification: Attorney certification
-  - sign_satisfaction_of_judgment: Sign your form
-  - download_satisfaction_of_judgment: Download your form
----
-id: plaintiff_name
-section: case_information
-question: |
-  What is the plaintiff's name?
-subquestion: |
-  <span style="color: green;">You are the plaintiff if you filed a case against a former tenant and received a judgment for the rent they owed to you.</span> 
-fields:
-  - "First name": users[0].name.first
-    required: true
-  - "Last name": users[0].name.last
-    required: true
----
-id: additional_plaintiffs
-section: case_information
-question: |
-  Are there any additional plaintiffs?
-fields:
-  - no label: users.there_is_another
-    datatype: yesnoradio
----
-id: defendant_name
-section: case_information
-question: |
-  What is the defendant’s name?
-fields:
-  - "First name": other_parties[0].name.first
-    required: true
-  - "Last name": other_parties[0].name.last
-    required: true
----
-id: additional_defendants
-section: case_information
-question: |
-  Are there any additional defendants?
-fields:
-  - no label: other_parties.there_is_another
-    datatype: yesnoradio
----
-id: trial_court
-section: case_information
-question: |
-  Where was the case filed?
-subquestion: |
-  Start typing the name of the court, then select from the list of Massachusetts courts.
-fields:
-  - "Court name": trial_court.division
-    datatype: object
-    object labeler: court_short_label
-    choices: all_courts.filter_courts(["Housing Court", "Boston Municipal Court", "District Court"])
-    required: true
----
-id: docket_number
-question: |
-  What is the docket number of the case?
-subquestion: |
-  <span style="color: green;">The docket number is between 10 and 12 digits long and can be found on your court documents.</span>
-fields:
-  - "Docket number": docket_number
-    required: true
-validation code: |
-  if not docket_number.strip().isdigit() or not (10 <= len(docket_number.strip()) <= 12):
-      validation_error("The docket number must be between 10 and 12 digits long.")
----
-id: judgment_date
-question: |
-  When was the rent judgment entered?
-subquestion: |
-  <span style="color: green;">Provide the date when the court entered its judgment that the defendant(s) owed you rent. You can find the judgment date on your court documents.</span>
-fields:
-  - "Judgment date": judgment_date
-    datatype: date
-    required: true
+  - case_signatures: DADict.using(gathered=True)
+  - case_signature_dates: DADict.using(gathered=True)
+  - satisfaction_of_judgment_attachment: ALDocument.using(title="Acknowledgment of Satisfaction of Judgment", filename="satisfaction_of_judgment", enabled=True, has_addendum=False)
+  - filing_instructions: ALDocument.using(title="Filing instructions", filename="filing_instructions", enabled=True, has_addendum=False)
+  - al_user_bundle: ALDocumentBundle.using(elements=[satisfaction_of_judgment_attachment, filing_instructions], filename="satisfaction_of_judgment", title="Your form", enabled=True)
+  - al_court_bundle: ALDocumentBundle.using(elements=[satisfaction_of_judgment_attachment], filename="satisfaction_of_judgment", title="Court form", enabled=True)
 ---
 mandatory: True
-id: "is the plaintiff represented by an attorney"
+code: |
+  satisfaction_intro_done
+  if signer_role == "other" or not rent_judgment or not eligible_judgment:
+      outside_scope
+  docket_number
+  party_names_done
+  plaintiff_names = [name.strip() for name in plaintiff_caption.splitlines() if name.strip()]
+  defendant_names = [name.strip() for name in defendant_caption.splitlines() if name.strip()]
+  from reportlab.lib.utils import simpleSplit
+  from reportlab.pdfbase.pdfmetrics import stringWidth
+  # Fit the court's printed fields at 10 pt, including the inset around each field.
+  # simpleSplit measures Helvetica glyph widths and wraps at spaces.
+  caption_lines = simpleSplit(", ".join(plaintiff_names), "Helvetica", 10, 374)
+  tenant_lines = simpleSplit(", ".join(defendant_names), "Helvetica", 10, 374)
+  division_lines = simpleSplit(court_division, "Helvetica", 10, 184)
+  if (len(caption_lines) > 3 or len(tenant_lines) > 4 or len(division_lines) > 4
+      or any(stringWidth(line, "Helvetica", 10) > 374 for line in caption_lines + tenant_lines)
+      or any(stringWidth(line, "Helvetica", 10) > 184 for line in division_lines)
+      or stringWidth(docket_number, "Helvetica", 10) > 159
+      or (signer_role == "landlord" and (len(plaintiff_names) > 4
+          or any(stringWidth(name, "Helvetica", 10) > 215 for name in plaintiff_names)))):
+      caption_too_long
+  if signer_role == "lawyer":
+      attorney_details_done
+      signer_names = [first_attorney] + ([second_attorney] if two_attorneys else [])
+      bar_numbers = [first_bbo] + ([second_bbo] if two_attorneys else [])
+  else:
+      signer_names = plaintiff_names
+      bar_numbers = []
+  signing_method
+  review_done
+  # A change to any certified answer requires fresh signatures.
+  signature_context = json.dumps([signer_role, court_division, docket_number, str(judgment_date), plaintiff_names, defendant_names, signer_names, bar_numbers])
+  signature_keys = [hashlib.sha256((signature_context + str(index)).encode()).hexdigest() for index in range(len(signer_names))]
+  if signing_method == "device":
+      for sig_key in signature_keys:
+          case_signatures[sig_key]
+          if sig_key not in case_signature_dates:
+              case_signature_dates[sig_key] = today().format("MM/dd/yyyy")
+  download_satisfaction
+---
+id: explain satisfaction of judgment
 question: |
-  Is the plaintiff represented by an attorney?
+  Tell the court a rent judgment has been paid
+subquestion: |
+  This interview makes an **Acknowledgment of Satisfaction of Judgment** for a
+  Massachusetts eviction case based only on unpaid rent.
+
+  Have your judgment ready. It shows the case number, court, parties' names, and judgment date.
+  If a lawyer will sign, have their Massachusetts bar number ready.
+
+  File the notice with the court that entered the judgment. The landlord has
+  **14 days after the judgment is fully satisfied** to file.
+  [Read the eviction sealing law, section 16(k)](https://malegislature.gov/Laws/GeneralLaws/PartIII/TitleIII/Chapter239/Section16).
+continue button field: satisfaction_intro_done
+---
+id: who will certify the judgment
+question: |
+  Can you use this form?
+subquestion: |
+  The Massachusetts eviction case must have been about unpaid rent only. The court
+  must have entered a judgment for the landlord. The tenant must have met **all**
+  its terms, including paying the full amount owed.
 fields:
-  - "Is there an attorney?": attorneys.there_are_any
-    datatype: radio 
-    required: True
+  - Who will sign?: signer_role
+    datatype: radio
     choices:
-      - "Yes, the plaintiff has an attorney": True  
-      - "No, the plaintiff is self-represented": False
+      - The landlord or landlords named as plaintiffs: landlord
+      - A lawyer for the landlord: lawyer
+      - Someone else: other
+  - Was this a Massachusetts eviction for unpaid rent only?: rent_judgment
+    datatype: yesnoradio
+    help: |
+      Choose Yes if a court entered judgment for the landlord in that eviction case.
+  - Is the judgment fully satisfied?: eligible_judgment
+    datatype: yesnoradio
+    help: |
+      Choose No if the tenant still owes money or has another term left to meet.
 ---
-id: attorney_name
-section: case_information
-if: attorneys.there_are_any
+id: other options
+event: outside_scope
 question: |
-  Enter the attorney's name and BBO number.
+  This interview cannot prepare your notice
+subquestion: |
+  This form certifies under the penalties of perjury that the judgment has been fully satisfied.
+  A plaintiff or the plaintiff's lawyer signs it.
+
+  **Tenants:** Did the landlord miss the 14-day deadline? You can ask the court to
+  find that the judgment or agreement was satisfied.
+
+  **Landlords:** Do you have an agreement without an entered judgment? Ask
+  the clerk how to give notice that the agreement was satisfied. Section 16(k)
+  gives you 14 days after satisfaction to file that notice.
+
+  * [Read the court's instructions for nonpayment cases](https://www.mass.gov/info-details/sealing-eviction-court-records).
+  * [Use the guided tenant petition for a paid judgment](https://courtformsonline.org/ma/forms/petition-to-deem-judgment-satisfied).
+  * [Get the tenant's petition to have a judgment or agreement deemed satisfied](https://www.mass.gov/doc/petition-for-judgment-or-agreement-to-be-deemed-satisfied/download).
+buttons:
+  - Exit: exit
+---
+id: case details
+question: |
+  What does the judgment say?
+subquestion: |
+  Copy these details from the court papers. The case number may include letters,
+  numbers, and dashes.
 fields:
-  - "First name": attorneys[0].name.first
-    required: true
-  - "Last name": attorneys[0].name.last
-    required: true
-  - "BBO Number": attorneys[0].bbo_number
-    datatype: number
-    required: true
+  - Court division: court_division
+    hint: Eastern Housing Court
+  - Docket number: docket_number
+  - Date the court entered judgment: judgment_date
+    datatype: date
+    max: ${ today() }
+---
+id: names on the judgment
+question: |
+  Who is listed on the judgment?
+subquestion: |
+  Copy the names exactly, including any business names. Put each name on a separate line.
+fields:
+  - Landlords listed as plaintiffs: plaintiff_caption
+    datatype: area
+  - Tenants listed as defendants: defendant_caption
+    datatype: area
 validation code: |
-  if not (100000 <= attorneys[0].bbo_number <= 999999):
-      validation_error("The BBO number must be exactly 6 digits long.")
+  if not plaintiff_caption.strip() or not defendant_caption.strip():
+      validation_error(word("Enter at least one name for each side of the case."))
+continue button field: party_names_done
 ---
-id: additional_attorneys
-section: case_information
-show if: attorneys.there_are_any
+id: caption needs more room
+event: caption_too_long
 question: |
-  Are there any additional attorneys representing the plaintiff?
+  Your case needs more room on the form
 subquestion: |
-  <span style="color: green;">While it is uncommon to have more than one attorney representing you in a Satisfaction of Judgment, you may list up to two attorneys on your form.</span>
+  The court form has four plaintiff signature lines and limited space for case details.
+  Ask the clerk how to include all the information in your case.
+  [Download the court's blank acknowledgment](https://www.mass.gov/doc/acknowledgment-of-satisfaction-of-judgment/download).
+buttons:
+  - Exit: exit
+---
+id: attorneys signing
+question: |
+  Which lawyers will sign?
+subquestion: |
+  The form has space for two lawyers. Enter the Massachusetts Board of Bar
+  Overseers (BBO) number for each lawyer who will sign.
 fields:
-  - "Are there any other attorneys?": attorneys.there_is_another
-    datatype: yesno
+  - First lawyer's full name: first_attorney
+  - First lawyer's BBO number: first_bbo
+    help: |
+      Enter all six digits, including any zero at the start.
+    minlength: 6
+    maxlength: 6
+  - Will a second lawyer sign?: two_attorneys
+    datatype: yesnoradio
+  - Second lawyer's full name: second_attorney
+    show if: two_attorneys
+  - Second lawyer's BBO number: second_bbo
+    show if: two_attorneys
+    minlength: 6
+    maxlength: 6
+validation code: |
+  if not (first_bbo.isascii() and first_bbo.isdigit()) or (two_attorneys and not (second_bbo.isascii() and second_bbo.isdigit())):
+      validation_error(word("Enter the six digits of each lawyer's BBO number."))
+continue button field: attorney_details_done
 ---
-id: satisfaction_of_judgment_review_screen
-event: review_satisfaction_of_judgment
-mandatory: true
+id: choose how to sign
 question: |
-  Review your answers before certification
+  How will you sign?
 subquestion: |
-  Click "Edit" if you need to make any changes.
+  Each person must sign for themselves. If anyone is away, print the form and
+  have each signer sign and date their own line.
+field: signing_method
+choices:
+  - Print and sign on paper: paper
+  - Everyone will sign on this device: device
+---
+id: review before signing
+event: review_satisfaction_of_judgment
+question: |
+  Review your answers
 review:
-  - Edit: trial_court
+  - Edit: signer_role
     button: |
-      **Trial court:**
-      ${ trial_court.division }
+      **Who will sign**  
+      ${ "Landlord" if signer_role == "landlord" else "Lawyer for the landlord" }
+  - Edit: rent_judgment
+    button: |
+      **Massachusetts eviction for unpaid rent only**  
+      ${ yesno(rent_judgment) }
+  - Edit: eligible_judgment
+    button: |
+      **Judgment fully satisfied**  
+      ${ yesno(eligible_judgment) }
   - Edit: docket_number
     button: |
-      **Docket number:**
-      ${ docket_number }
-  - Edit: judgment_date
+      **Case**  
+      ${ court_division }, ${ docket_number }, entered ${ judgment_date.format() }
+  - Edit: plaintiff_caption
     button: |
-      **Judgment date:**
-      ${ judgment_date }
-  - Edit: users.revisit
+      **Landlords and tenants**  
+      ${ plaintiff_caption.replace("\n", ", ") }  
+      ${ defendant_caption.replace("\n", ", ") }
+  - Edit: first_attorney
+    show if: signer_role == "lawyer"
     button: |
-      **${ noun_plural("Plaintiff", users.number_gathered()) }**
-      
-      % for item in users:
-      * ${ item.name.full() }
-      % endfor
-  - Edit: other_parties.revisit
-    button: |
-      **${ noun_plural("Defendant", other_parties.number_gathered()) }**
-      
-      % for item in other_parties:
-      * ${ item.name.full() }
-      % endfor
-  - Edit: attorneys.revisit
-    button: |
-      % if attorneys.there_are_any:
-        % if users.number_gathered() == 1:
-        **Plaintiff's ${ noun_plural("attorney", attorneys.number_gathered()) }**
-        % else:
-        **Plaintiffs' ${ noun_plural("attorney", attorneys.number_gathered()) }**
-        % endif
-      % else:
-      **No attorneys**
+      **Lawyers signing**  
+      ${ first_attorney } (${ first_bbo })
+      % if two_attorneys:
+      and ${ second_attorney } (${ second_bbo })
       % endif
-      
-      % for item in attorneys:
-      * ${ item.name.full() }
-      % endfor
-continue button field: review_satisfaction_of_judgment_done
+  - Edit: signing_method
+    button: |
+      **Signature method**  
+      ${ "On paper" if signing_method == "paper" else "On this device" }
+continue button field: review_done
 ---
-continue button field: users.revisit
-id: "edit plaintiffs"
+id: signer certification
 question: |
-  Edit plaintiffs
+  ${ signer_names[signature_keys.index(i)] }, sign your form
 subquestion: |
-  ${ users.table }
+  You are signing under the penalties of perjury. You certify both statements below.
 
-  ${ users.add_action() }
+  % if signer_role == "landlord":
+  * I am a plaintiff in case ${ docket_number }.
+  % else:
+  * I am a lawyer for the plaintiff in case ${ docket_number }.
+  % endif
+  * The judgment in this case has been fully satisfied.
+signature: case_signatures[i]
+under: |
+  ${ signer_names[signature_keys.index(i)] }
 ---
-table: users.table
-rows: users
-columns:
-  - Name: |
-      row_item.name.full() if defined("row_item.name.first") else ""
-edit:
-  - name.first
-confirm: True
----
-continue button field: attorneys.revisit
-id: "edit attorneys"
+id: download the acknowledgment
+event: download_satisfaction
 question: |
-  Edit attorneys
+  Download your acknowledgment
 subquestion: |
-  ${ attorneys.table }
-
-  ${ attorneys.add_action() }
----
-table: attorneys.table
-rows: attorneys
-columns:
-  - Name: |
-      row_item.name.full() if defined("row_item.name.first") else ""
-edit:
-  - name.first
-confirm: True
----
-continue button field: other_parties.revisit
-id: "edit defendants"
-question: |
-  Edit defendants
-subquestion: |
-  ${ other_parties.table }
-
-  ${ other_parties.add_action() }
----
-table: other_parties.table
-rows: other_parties
-columns:
-  - Name: |
-      row_item.name.full() if defined("row_item.name.first") else ""
-edit:
-  - name.first
-confirm: True
----
-table: attorneys.table
-rows: attorneys
-columns:
-  - Name: |
-      row_item.name.full() if defined("row_item.name.first") else ""
-  - BBO number: | 
-      row_item.bbo_number if defined("row_item.bbo_number") else ""
-edit:
-  - name.first
-  - bbo_number
-confirm: True
----
-continue button field: other_parties.revisit
-id: "edit defendants 2"
-question: |
-  Edit defendants
-subquestion: |
-  ${ other_parties.table }
-
-  ${ other_parties.add_action() }
----
-table: other_parties.table
-rows: other_parties
-columns:
-  - Name: |
-      row_item.name.full() if defined("row_item.name.first") else ""
-edit:
-  - name.first
-confirm: True
----
-mandatory: True
-code: |
-  users.gather()
-  if users.number_gathered() > 0:
-      users[0].certify_plaintiff  
-      if users[0].certify_plaintiff:  
-          users[0].signature  
-          users[0].signature_date = today()
-
-  attorneys.there_are_any = attorneys.there_are_any if defined("attorneys.there_are_any") else False
-
-  if attorneys.there_are_any:
-      attorneys.gather()
-      if attorneys.number_gathered() > 0:
-          for a in attorneys.complete_elements():
-              a.signature
-              a.signature_date = today()
----
-mandatory: True
-code: |
-  if defined("users[0].signature") and (
-      (not attorneys.there_are_any) or 
-      (attorneys.there_are_any and defined("attorneys[0].certify_attorney") and attorneys[0].certify_attorney)
-  ):
-      download_ready
----
-id: plaintiff_certification
-section: plaintiff_certification
-if: not attorneys.there_are_any 
-question: |
-  Plaintiff certification
-subquestion: |
-  **As the plaintiff in the rent judgment, you must certify that the judgment has been satisfied.**
-fields:
-  - "I certify that I am the plaintiff and that the judgment has been fully satisfied": users[0].certify_plaintiff
-    datatype: yesno
-    required: true
-continue button field: plaintiff_certification_complete
----
-id: attorney_certification
-if: attorneys.there_are_any and attorneys.number_gathered() > 0
-section: attorney_certification
-mandatory: False
-question: |
-  Attorney certification
-subquestion: |
-  **As the plaintiff's attorney, you must certify that the judgment has been satisfied.**
-fields:
-  - "I certify that I am the plaintiff's attorney and that the judgment has been fully satisfied": attorneys[0].certify_attorney
-    datatype: yesno
-    required: True
-continue button field: attorney_certification_complete
----
-id: preview satisfaction_of_judgment
-question: |
-  Preview your form before you sign it
-subquestion: |
-  Here is a preview of the form you will sign on the next page.
-
-  ${ al_court_bundle.as_pdf(key='preview') }
-
-  Click the image to open it in a new tab. Click the "Edit answers" button to edit your answers.
-  
-  ${ action_button_html(url_action('review_satisfaction_of_judgment'), label='Edit answers', color='info') }
-
-  Remember to come back to this window to continue and sign your form.
-
-continue button field: satisfaction_of_judgment_preview_question
----
-id: download_screen
-mandatory: true
-question: |
-  Your form is ready to download.
-subquestion: |
-
-  You have successfully completed the **Acknowledgment of Satisfaction of Judgment**.
-
-  **Next steps:**
-  
-  - Click **"Download"** to save your form.  
-  - If you need to make changes, click **"Edit Answers"**.  
-  - When you're done, click **"Exit"** to finish the interview.
-
-  ${ action_button_html(url_action('review_satisfaction_of_judgment'), label='Edit answers', color='info') }
-
   ${ al_user_bundle.download_list_html() }
 
-  ${ al_user_bundle.send_button_html(show_editable_checkbox=False) }
-continue button field: interview_done
-progress: 100
-show if: download_ready
+  ${ filing_steps }
+
+  ${ action_button_html(url_action('review_satisfaction_of_judgment'), label=word('Edit answers'), color='info') }
 ---
-objects:
-  - satisfaction_of_judgment_attachment: ALDocument.using(title="Satisfaction of Judgment", filename="satisfaction_of_judgment", enabled=True, has_addendum=False, )
-  - al_user_bundle: ALDocumentBundle.using(elements=[satisfaction_of_judgment_attachment], filename="satisfaction_of_judgment", title="All forms to download for your records", enabled=True)
-  - al_court_bundle: ALDocumentBundle.using(elements=[satisfaction_of_judgment_attachment],  filename="satisfaction_of_judgment", title="All forms to deliver to court", enabled=True)
+template: filing_steps
+content: |
+  % if signing_method == "paper":
+  **Print, sign, and date the form.** Each signer must sign their own line and enter the date they sign.
+  % endif
+
+  **File the signed form with the court that entered the judgment.**
+  File within 14 days after the judgment was fully satisfied. If that time has passed,
+  contact the clerk promptly. Keep a copy for your records.
+
+  **Give each other party a copy.** If a party has a lawyer, serve the lawyer.
+  Ask the clerk about proof of service or a party who never appeared.
+  [Read Massachusetts Civil Procedure Rule 5](https://www.mass.gov/rules-of-civil-procedure/civil-procedure-rule-5-service-and-filing-of-pleadings-and-other-papers).
+
+  Filing this notice does not seal the case. The tenant can file a separate petition
+  if they want the court to seal the record.
+  [Read the court's instructions](https://www.mass.gov/info-details/sealing-eviction-court-records).
+
 ---
 attachment:
-  name: Satisfaction of Judgment
+  name: Acknowledgment of Satisfaction of Judgment
   filename: satisfaction_of_judgment
   variable name: satisfaction_of_judgment_attachment[i]
   pdf template file: satisfaction_of_judgment.pdf
   fields:
-  - "docket_number": ${ docket_number }
-  - "trial_court": ${ trial_court.division }
-  - "judgment_date": ${ judgment_date.format() }
-  
-  - "plaintiffs_list": ${ ", ".join([p.name.full() for p in users.complete_elements()]) }
-
-  - "plaintiffs1_name_full": ${ users[0].name.full() if len(users.complete_elements()) > 0 else "" }
-  - "plaintiffs1_signature": ${ users[0].signature if len(users.complete_elements()) > 0 else "" }
-  - "plaintiffs1_signature_date": ${ users[0].signature_date.format() if len(users.complete_elements()) > 0 else "" }
-
-  - "plaintiffs2_name_full": ${ users[1].name.full() if len(users.complete_elements()) > 1 else "" }
-  - "plaintiffs2_signature": ${ users[1].signature if len(users.complete_elements()) > 1 else "" }
-  - "plaintiffs2_signature_date": ${ users[1].signature_date.format() if len(users.complete_elements()) > 1 else "" }
-
-  - "plaintiffs3_name_full": ${ users[2].name.full() if len(users.complete_elements()) > 2 else "" }
-  - "plaintiffs3_signature": ${ users[2].signature if len(users.complete_elements()) > 2 else "" }
-  - "plaintiffs3_signature_date": ${ users[2].signature_date.format() if len(users.complete_elements()) > 2 else "" }
-
-  - "plaintiffs4_name_full": ${ users[3].name.full() if len(users.complete_elements()) > 3 else "" }
-  - "plaintiffs4_signature": ${ users[3].signature if len(users.complete_elements()) > 3 else "" }
-  - "plaintiffs4_signature_date": ${ users[3].signature_date.format() if len(users.complete_elements()) > 3 else "" }
-
-  - "attorneys1_name_full": ${ attorneys[0].name.full() if len(attorneys.complete_elements()) > 0 else "" }
-  - "attorneys1_signature": ${ attorneys[0].signature if len(attorneys.complete_elements()) > 0 else "" }
-  - "attorneys1_signature_date": ${ attorneys[0].signature_date.format() if len(attorneys.complete_elements()) > 0 else "" }
-  - "attorneys1_bbo_number": ${ attorneys[0].bbo_number if len(attorneys.complete_elements()) > 0 else "" }
-
-  - "attorneys2_name_full": ${ attorneys[1].name.full() if len(attorneys.complete_elements()) > 1 else "" }
-  - "attorneys2_signature": ${ attorneys[1].signature if len(attorneys.complete_elements()) > 1 else "" }
-  - "attorneys2_signature_date": ${ attorneys[1].signature_date.format() if len(attorneys.complete_elements()) > 1 else "" }
-  - "attorneys2_bbo_number": ${ attorneys[1].bbo_number if len(attorneys.complete_elements()) > 1 else "" }
-
-  - "defendants_list": ${ ", ".join([d.name.full() for d in other_parties.complete_elements()]) }
-  
-  - "plaintiffs1_certify_plaintiff": ${ "Yes" if users[0].certify_plaintiff else "No" }
-  - "attorneys1_certify_attorney": ${ "Yes" if attorneys[0].certify_attorney else "No" }
+    - docket_number: ${ docket_number }
+    - trial_court: ${ court_division }
+    - judgment_date: ${ judgment_date.format("MM/dd/yyyy") }
+    - plaintiffs_list: ${ ", ".join(plaintiff_names) }
+    - defendants_list: ${ ", ".join(defendant_names) }
+    - plaintiffs1_certify_plaintiff: ${ signer_role == "landlord" }
+    - attorneys1_certify_attorney: ${ signer_role == "lawyer" }
+    - plaintiffs1_name_full: ${ signer_names[0] if signer_role == "landlord" and len(signer_names) > 0 else "" }
+    - plaintiffs1_signature: ${ case_signatures[signature_keys[0]] if signer_role == "landlord" and len(signer_names) > 0 and signing_method == "device" else "" }
+    - plaintiffs1_signature_date: ${ case_signature_dates[signature_keys[0]] if signer_role == "landlord" and len(signer_names) > 0 and signing_method == "device" else "" }
+    - plaintiffs2_name_full: ${ signer_names[1] if signer_role == "landlord" and len(signer_names) > 1 else "" }
+    - plaintiffs2_signature: ${ case_signatures[signature_keys[1]] if signer_role == "landlord" and len(signer_names) > 1 and signing_method == "device" else "" }
+    - plaintiffs2_signature_date: ${ case_signature_dates[signature_keys[1]] if signer_role == "landlord" and len(signer_names) > 1 and signing_method == "device" else "" }
+    - plaintiffs3_name_full: ${ signer_names[2] if signer_role == "landlord" and len(signer_names) > 2 else "" }
+    - plaintiffs3_signature: ${ case_signatures[signature_keys[2]] if signer_role == "landlord" and len(signer_names) > 2 and signing_method == "device" else "" }
+    - plaintiffs3_signature_date: ${ case_signature_dates[signature_keys[2]] if signer_role == "landlord" and len(signer_names) > 2 and signing_method == "device" else "" }
+    - plaintiffs4_name_full: ${ signer_names[3] if signer_role == "landlord" and len(signer_names) > 3 else "" }
+    - plaintiffs4_signature: ${ case_signatures[signature_keys[3]] if signer_role == "landlord" and len(signer_names) > 3 and signing_method == "device" else "" }
+    - plaintiffs4_signature_date: ${ case_signature_dates[signature_keys[3]] if signer_role == "landlord" and len(signer_names) > 3 and signing_method == "device" else "" }
+    - attorneys1_bbo_number: ${ bar_numbers[0] if signer_role == "lawyer" and len(signer_names) > 0 else "" }
+    - attorneys1_signature: ${ case_signatures[signature_keys[0]] if signer_role == "lawyer" and len(signer_names) > 0 and signing_method == "device" else "" }
+    - attorneys1_signature_date: ${ case_signature_dates[signature_keys[0]] if signer_role == "lawyer" and len(signer_names) > 0 and signing_method == "device" else "" }
+    - attorneys2_bbo_number: ${ bar_numbers[1] if signer_role == "lawyer" and len(signer_names) > 1 else "" }
+    - attorneys2_signature: ${ case_signatures[signature_keys[1]] if signer_role == "lawyer" and len(signer_names) > 1 and signing_method == "device" else "" }
+    - attorneys2_signature_date: ${ case_signature_dates[signature_keys[1]] if signer_role == "lawyer" and len(signer_names) > 1 and signing_method == "device" else "" }
 ---
+attachment:
+  name: Filing instructions
+  filename: filing_instructions
+  variable name: filing_instructions[i]
+  valid formats:
+    - pdf
+  content: |
+    # Filing your acknowledgment of satisfaction
+
+    ${ filing_steps }
