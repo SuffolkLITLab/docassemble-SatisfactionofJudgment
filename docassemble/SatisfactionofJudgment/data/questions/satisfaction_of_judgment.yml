@@ -59,16 +59,16 @@ objects:
 mandatory: True
 code: |
   satisfaction_intro_done
-  if filing_court == "housing":
-      housing_court_form
-  if filing_court != "district":
-      other_court_form
   if signer_role in ("tenant", "other"):
       outside_scope
   if signer_role == "landlord" and filing_for_group:
       group_signer_exit
   if not rent_judgment or not eligible_judgment:
       outside_scope
+  if filing_court == "housing":
+      housing_court_form
+  if filing_court != "district":
+      other_court_form
   docket_number
   party_names_done
   plaintiff_names = [name.strip() for name in plaintiff_caption.splitlines() if name.strip()]
@@ -186,8 +186,10 @@ question: |
   This form does not fit your case
 subquestion: |
   % if signer_role == "tenant":
-  If the judgment or agreement was fully satisfied, the landlord has 14 days to file notice.
-  If the landlord missed that deadline, you can ask the court to find it satisfied.
+  Was the eviction from your home for unpaid rent only? In that kind of case,
+  the landlord has 14 days to file a notice after the judgment or agreement is fully satisfied.
+  If the landlord misses that deadline, you can use the tenant’s form below.
+  For any other kind of case, ask the clerk which form fits.
   % elif signer_role == "other":
   A landlord can sign only for themselves. A lawyer can sign for the landlord.
   % elif not rent_judgment:
@@ -228,7 +230,8 @@ question: |
   Use the Housing Court’s form
 subquestion: |
   [Open the Housing Court acknowledgment](https://courtforms.jud.state.ma.us/publicforms/HC0014).
-  Fill it out and choose **Save as PDF**. Sign it and file it with the Housing Court that entered the judgment.
+  Fill it out and choose **Save as PDF**. The landlord or their lawyer signs.
+  A company usually needs a lawyer. File the signed form with the Housing Court that entered the judgment.
 
   For a home eviction for unpaid rent only, file within 14 days after the judgment is fully satisfied.
   [Find the form on the Housing Court website](https://www.mass.gov/lists/housing-court-forms).
