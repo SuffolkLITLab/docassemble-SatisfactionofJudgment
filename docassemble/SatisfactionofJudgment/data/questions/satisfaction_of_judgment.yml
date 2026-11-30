@@ -123,11 +123,15 @@ subquestion: |
   The Massachusetts eviction case must have been about unpaid rent only. The court
   must have entered a judgment for the landlord. The tenant must have met **all**
   its terms, including paying the full amount owed.
+
+  An individual landlord can sign for themselves. A corporation or limited
+  liability company needs a lawyer in an eviction case. A property manager
+  cannot represent someone else just because they manage the property.
 fields:
   - Who will sign?: signer_role
     datatype: radio
     choices:
-      - The landlord or landlords named as plaintiffs: landlord
+      - The individual landlords named as plaintiffs: landlord
       - A lawyer for the landlord: lawyer
       - Someone else: other
   - Was this a Massachusetts eviction for unpaid rent only?: rent_judgment
@@ -145,7 +149,8 @@ question: |
   This interview cannot prepare your notice
 subquestion: |
   This form certifies under the penalties of perjury that the judgment has been fully satisfied.
-  A plaintiff or the plaintiff's lawyer signs it.
+  An individual plaintiff or the plaintiff's lawyer signs it.
+  [Read about who can represent a landlord in court](https://www.mass.gov/info-details/select-massachusetts-and-federal-court-cases-for-law-about-pages-s).
 
   **Tenants:** Did the landlord miss the 14-day deadline? You can ask the court to
   find that the judgment or agreement was satisfied.
