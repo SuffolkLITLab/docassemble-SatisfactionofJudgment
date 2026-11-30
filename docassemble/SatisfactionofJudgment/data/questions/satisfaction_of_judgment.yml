@@ -6,17 +6,14 @@ metadata:
   title: Tell the court a rent judgment has been paid
   short title: Paid rent judgment
   description: |
-    Tell the court the tenant has paid in full and done all the judgment says.
-    Use this form for a Massachusetts eviction case about unpaid rent only.
+    Tell a Massachusetts court the tenant met all the terms of a rent judgment.
   can_I_use_this_form: |
-    You can use this form if you won the case as the landlord or you are the landlord's lawyer.
-    The tenant must have done everything the judgment says.
+    The landlord must have won an eviction case for unpaid rent only.
+    The landlord or their lawyer signs.
   before_you_start: |
-    Find the judgment in your court papers. It lists the names in the case,
-    the court, the case number, and the date of the judgment.
+    Find the judgment. You need the names, court division, case number, and judgment date.
   when_you_are_finished: |
-    Download the form and the steps for filing it. Sign the form, give copies
-    to the other parties, and file it with the court that ruled on the case.
+    Sign the form. Give copies to the other parties and file it with the court.
   help_page_url: https://www.mass.gov/info-details/sealing-eviction-court-records
   help_page_title: How to ask the court to seal an eviction record
   integrated_efiling: False
@@ -105,29 +102,24 @@ id: explain satisfaction of judgment
 question: |
   Tell the court a rent judgment has been paid
 subquestion: |
-  The court's written decision is the **judgment**. Use this form when the
-  tenant has paid in full and met all the terms of the judgment.
-  The court calls the form an **Acknowledgment of Satisfaction of Judgment**.
+  The court's written decision is the **judgment**. When the tenant pays in full
+  and meets all its terms, the landlord has **14 days** to tell that court.
+  This form is the **Acknowledgment of Satisfaction of Judgment**.
 
-  Have the judgment ready. Find the case number, the court name, the names on each side,
-  and the date of the judgment. A lawyer who signs needs their state bar number.
-
-  **File within 14 days** after the tenant has met all the terms of the judgment.
-  File with the court that made the judgment.
-  [Read the state law about eviction records, section 16(k)](https://malegislature.gov/Laws/GeneralLaws/PartIII/TitleIII/Chapter239/Section16).
+  Have the judgment ready. A lawyer who signs needs their state bar number.
+  [Read the eviction law, section 16(k)](https://malegislature.gov/Laws/GeneralLaws/PartIII/TitleIII/Chapter239/Section16).
 continue button field: satisfaction_intro_done
 ---
 id: who will certify the judgment
 question: |
   Can you use this form?
 subquestion: |
-  The case must be in Massachusetts. The landlord must have won an eviction case
-  based on unpaid rent alone. Did the tenant pay the full amount and do everything
-  else the judgment says? The court calls this a **fully satisfied** judgment.
+  Did the tenant pay in full and do all the judgment says? The court calls
+  this **fully satisfied**.
 
-  A landlord can sign for themselves. A corporation or limited liability
-  company (LLC) needs a lawyer to sign. A property manager cannot sign just
-  because they manage the property.
+  If you are the named landlord, you can sign for yourself. If the landlord is
+  an LLC or a corporation, its lawyer must sign. A manager cannot sign just
+  because they run the property.
 fields:
   - Who will sign?: signer_role
     datatype: radio
@@ -137,8 +129,6 @@ fields:
       - Someone else: other
   - Did the landlord win a Massachusetts eviction case for unpaid rent only?: rent_judgment
     datatype: yesnoradio
-    help: |
-      Look at the judgment to see who won the case.
   - Did the tenant meet all the terms of the judgment?: eligible_judgment
     datatype: yesnoradio
     help: |
@@ -149,20 +139,17 @@ event: outside_scope
 question: |
   This form does not fit your case
 subquestion: |
-  Only the landlord or their lawyer can sign. The signer swears the tenant
-  met all the terms of the judgment. There can be a penalty for lying.
-  [Read about who can speak for a landlord in court](https://www.mass.gov/info-details/select-massachusetts-and-federal-court-cases-for-law-about-pages-s).
+  Only the landlord or their lawyer can sign. They swear the tenant met all the
+  terms of the judgment. [Read who can sign](https://www.mass.gov/info-details/select-massachusetts-and-federal-court-cases-for-law-about-pages-s).
 
-  **If you are the tenant:** Did you meet all the terms of the judgment or agreement?
-  The landlord has 14 days from then to file the notice. If they miss that deadline,
-  you can ask the court to find that you met the terms.
-  [Fill out the tenant's court form online](https://courtformsonline.org/ma/forms/petition-to-deem-judgment-satisfied)
-  or [get the blank tenant form](https://www.mass.gov/doc/petition-for-judgment-or-agreement-to-be-deemed-satisfied/download).
+  **Tenants:** Did you meet all the terms of the judgment or agreement?
+  If the landlord missed the 14-day deadline, ask the court to confirm you met the terms.
+  [Make the tenant's form online](https://courtformsonline.org/ma/forms/petition-to-deem-judgment-satisfied)
+  or [get the blank form](https://www.mass.gov/doc/petition-for-judgment-or-agreement-to-be-deemed-satisfied/download).
 
-  **If you are the landlord:** Did you reach an agreement without a court judgment?
-  You must still tell the court when all the terms have been met. File that notice
-  within 14 days after that happens. Ask the clerk how to file it.
-  [Read the court's guide to unpaid rent cases](https://www.mass.gov/info-details/sealing-eviction-court-records).
+  **Landlords:** Have an agreement without a court judgment? File a notice within
+  14 days after all its terms are met. Ask the clerk how.
+  [Read the court's guide](https://www.mass.gov/info-details/sealing-eviction-court-records).
 buttons:
   - Exit: exit
 ---
@@ -170,8 +157,8 @@ id: case details
 question: |
   What does the judgment say?
 subquestion: |
-  Copy these details from the judgment. The court calls the case number a
-  **docket number**. It may have letters, numbers, and dashes.
+  Copy the details from the judgment. The **docket number** is the case number.
+  Keep any letters or dashes.
 fields:
   - Name of the court division: court_division
     hint: Eastern Housing Court
@@ -184,7 +171,7 @@ id: names on the judgment
 question: |
   Whose names are on the judgment?
 subquestion: |
-  Copy the names from the court papers, including any business names. Put each name on its own line.
+  Copy one name per line from the judgment. Include business names.
 fields:
   - Landlords (plaintiffs): plaintiff_caption
     datatype: area
@@ -200,8 +187,8 @@ event: caption_too_long
 question: |
   Your case needs more room on the form
 subquestion: |
-  The court form has room for four landlords to sign. It has small boxes for
-  names and case details. Ask the clerk how to list all the details in your case.
+  This form has four landlord signature lines and small boxes for names.
+  Ask the clerk how to fit your case details.
   [Get the blank court form](https://www.mass.gov/doc/acknowledgment-of-satisfaction-of-judgment/download).
 buttons:
   - Exit: exit
@@ -210,13 +197,13 @@ id: attorneys signing
 question: |
   Which lawyers will sign?
 subquestion: |
-  The form has room for two lawyers to sign. Each needs their six-digit bar number.
-  The court calls it a **BBO number**.
+  Up to two lawyers can sign. Each needs their six-digit bar number,
+  called a **BBO number**.
 fields:
   - First lawyer's full name: first_attorney
   - First lawyer's BBO number: first_bbo
     help: |
-      Enter all six digits. Keep any zero at the start.
+      Keep any zero at the start.
     minlength: 6
     maxlength: 6
   - Will a second lawyer sign?: two_attorneys
@@ -236,8 +223,7 @@ id: choose how to sign
 question: |
   How will you sign?
 subquestion: |
-  Each person must sign their own name. If anyone is away, choose paper.
-  Each person can sign and date the form later.
+  Each person signs their own name. If anyone is away, choose paper and sign later.
 field: signing_method
 choices:
   - Print and sign on paper: paper
@@ -293,15 +279,14 @@ id: signer certification
 question: |
   ${ signer_names[signature_keys.index(i)] }, sign your form
 subquestion: |
-  By signing, you swear these statements are true. If you lie on purpose,
-  you can be punished for perjury.
+  You swear these statements are true. You can be punished for perjury if you lie on purpose.
 
   % if signer_role == "landlord":
-  * I am a landlord listed as a plaintiff in case ${ docket_number }.
+  * I am a plaintiff (landlord) in case ${ docket_number }.
   % else:
-  * I am the lawyer for a landlord listed as a plaintiff in case ${ docket_number }.
+  * I am a lawyer for the plaintiff (landlord) in case ${ docket_number }.
   % endif
-  * The tenant paid in full and met all the other terms of the judgment.
+  * The tenant paid in full and met every other term.
 signature: case_signatures[i]
 under: |
   ${ signer_names[signature_keys.index(i)] }
@@ -320,33 +305,30 @@ subquestion: |
 template: filing_steps
 content: |
   % if signing_method == "paper":
-  **Sign and date the form.** Print the form. Each signer must sign their own line
-  and write the date they sign.
+  **Print and sign.** Each signer signs and dates their own line.
   % if signer_role == "lawyer":
-  Each lawyer signs next to their own BBO number.
+  Sign next to your BBO number.
   % endif
   % endif
 
-  **File the signed form.** Give it to the court that made the judgment.
-  File within 14 days after the tenant has met all the terms of the judgment.
-  If the time has passed, contact the clerk now. Keep a copy for yourself.
+  **File with the court that made the judgment.** File within 14 days after
+  the tenant has met all the terms. If that time has passed, call the clerk now.
+  Keep a copy.
 
-  **Ask the clerk how to list your contact details.** The court form has no space for them.
-  Include the county. For each person who files, give their name, mailing address,
-  phone number, and email if they have one. Lawyers must give their work email
-  and the name of their firm, if they have one.
-  If an address must be kept private, ask the clerk how to protect it.
-  [Read the court rule about contact details](https://www.mass.gov/supreme-judicial-court-rules/supreme-judicial-court-rule-108-case-and-filer-information-on-papers-filed-in-all-courts).
+  **List your contact details.** The form has no space for them. Ask the clerk
+  how to add the county and each filer's details. Give a name, mailing address,
+  phone, and email if they have one. Lawyers must give their work email and firm name, if any.
+  Ask the clerk how to keep a private address safe.
+  [Read the rule about contact details](https://www.mass.gov/supreme-judicial-court-rules/supreme-judicial-court-rule-108-case-and-filer-information-on-papers-filed-in-all-courts).
 
-  **Give each other party a copy.** If they have a lawyer, send it to the lawyer.
-  Write down when and how you gave each copy. If you file online, include a
-  **certificate of service**. This is a signed note that says when, how, and to whom
-  you sent the copies. If someone did not take part in the case, ask the clerk who
-  needs a copy. [Read the rule about giving copies](https://www.mass.gov/rules-of-civil-procedure/civil-procedure-rule-5-service-and-filing-of-pleadings-and-other-papers).
+  **Give each other party a copy.** If they have a lawyer, give it to the lawyer.
+  If someone never appeared in court, ask the clerk who needs a copy.
+  Record how, when, and to whom you sent each copy. If you file online, include
+  that signed record, called a **certificate of service**.
+  [Read the rule about copies](https://www.mass.gov/rules-of-civil-procedure/civil-procedure-rule-5-service-and-filing-of-pleadings-and-other-papers).
 
-  **Sealing the case record takes a separate step.** If the tenant wants the court
-  to keep the record from public view, they must ask the court to seal it.
-  [Read how to ask the court to seal a record](https://www.mass.gov/info-details/sealing-eviction-court-records).
+  **To seal the record,** the tenant must ask the court in a separate request.
+  [Read how to seal an eviction record](https://www.mass.gov/info-details/sealing-eviction-court-records).
 
 ---
 attachment:
