@@ -6,19 +6,18 @@ metadata:
   title: Tell the court a rent judgment has been paid
   short title: Paid rent judgment
   description: |
-    Tell a Massachusetts court the tenant met all the terms of a rent judgment.
+    Tell a Massachusetts District Court that a rent judgment has been paid and all its terms have been met.
   can_I_use_this_form: |
-    The landlord must have won an eviction case for unpaid rent only.
-    The landlord or their lawyer signs.
+    Use this form for a District Court eviction from a home for unpaid rent only. The landlord or their lawyer signs. For Housing Court, we link to its own form.
   before_you_start: |
     Find the judgment. You need the names, court division, case number, and judgment date.
   when_you_are_finished: |
     Sign the form. Give copies to the other parties and file it with the court.
   help_page_url: https://www.mass.gov/info-details/sealing-eviction-court-records
-  help_page_title: How to ask the court to seal an eviction record
+  help_page_title: Court guide to paid rent judgments and eviction records
   integrated_efiling: False
   integrated_email_filing: False
-  maturity: testing
+  maturity: production
   estimated_completion_minutes: 10
   estimated_completion_delta: 5
   LIST_topics:
@@ -32,9 +31,7 @@ metadata:
   # The official form lists only its revision month and year.
   original_form_published_on: "2009-10"
   allowed_courts:
-    - Boston Municipal Court
     - District Court
-    - Housing Court
   typical_role: plaintiff
   languages:
     - en
@@ -47,24 +44,37 @@ metadata:
 imports:
   - hashlib
   - json
+  - re
 ---
 objects:
   - case_signatures: DADict.using(gathered=True)
   - case_signature_dates: DADict.using(gathered=True)
   - satisfaction_of_judgment_attachment: ALDocument.using(title="Acknowledgment of Satisfaction of Judgment", filename="satisfaction_of_judgment", enabled=True, has_addendum=False)
+  - contact_sheet: ALDocument.using(title="Filer contact sheet", filename="filer_contacts", enabled=True, has_addendum=False)
+  - service_certificate: ALDocument.using(title="Certificate of service", filename="certificate_of_service", enabled=True, has_addendum=False)
   - filing_instructions: ALDocument.using(title="Filing instructions", filename="filing_instructions", enabled=True, has_addendum=False)
-  - al_user_bundle: ALDocumentBundle.using(elements=[satisfaction_of_judgment_attachment, filing_instructions], filename="satisfaction_of_judgment", title="Your form", enabled=True)
-  - al_court_bundle: ALDocumentBundle.using(elements=[satisfaction_of_judgment_attachment], filename="satisfaction_of_judgment", title="Court form", enabled=True)
+  - al_user_bundle: ALDocumentBundle.using(elements=[satisfaction_of_judgment_attachment, contact_sheet, service_certificate, filing_instructions], filename="satisfaction_forms_and_instructions", title="Forms and instructions", enabled=True)
+  - al_court_bundle: ALDocumentBundle.using(elements=[satisfaction_of_judgment_attachment, contact_sheet], filename="satisfaction_filing", title="Acknowledgment and contact sheet", enabled=True)
 ---
 mandatory: True
 code: |
   satisfaction_intro_done
-  if signer_role == "other" or not rent_judgment or not eligible_judgment:
+  if filing_court == "housing":
+      housing_court_form
+  if filing_court != "district":
+      other_court_form
+  if signer_role in ("tenant", "other"):
+      outside_scope
+  if signer_role == "landlord" and filing_for_group:
+      group_signer_exit
+  if not rent_judgment or not eligible_judgment:
       outside_scope
   docket_number
   party_names_done
   plaintiff_names = [name.strip() for name in plaintiff_caption.splitlines() if name.strip()]
   defendant_names = [name.strip() for name in defendant_caption.splitlines() if name.strip()]
+  if signer_role == "landlord" and any(re.search(r"(?:^|[\s,])(?:L\.?L\.?C\.?|L\.?L\.?P\.?|Inc\.?|Incorporated|Corp\.?|Corporation|Ltd\.?)$", name, re.I) for name in plaintiff_names):
+      group_signer_exit
   from reportlab.lib.utils import simpleSplit
   from reportlab.pdfbase.pdfmetrics import stringWidth
   # Fit the court's printed fields at 10 pt, including the inset around each field.
@@ -102,54 +112,142 @@ id: explain satisfaction of judgment
 question: |
   Tell the court a rent judgment has been paid
 subquestion: |
-  The court's written decision is the **judgment**. When the tenant pays in full
-  and meets all its terms, the landlord has **14 days** to tell that court.
-  This form is the **Acknowledgment of Satisfaction of Judgment**.
+  A **judgment** is the court's written decision. This form tells the court
+  that a judgment in a home eviction for unpaid rent only has been **fully satisfied**.
+  That means nothing due under the judgment is left to pay or do.
+  The landlord has **14 days** from full satisfaction to file the notice.
 
-  Have the judgment ready. A lawyer who signs needs their state bar number.
+  Have the judgment ready. A lawyer who signs needs their BBO (bar) number.
   [Read the eviction law, section 16(k)](https://malegislature.gov/Laws/GeneralLaws/PartIII/TitleIII/Chapter239/Section16).
 continue button field: satisfaction_intro_done
 ---
 id: who will certify the judgment
 question: |
-  Can you use this form?
+  Who will sign the form?
 subquestion: |
-  Did the tenant pay in full and do all the judgment says? The court calls
-  this **fully satisfied**.
-
-  If you are the named landlord, you can sign for yourself. If the landlord is
-  an LLC or a corporation, its lawyer must sign. A manager cannot sign just
-  because they run the property.
+  A landlord named in the case can sign for themselves. A manager cannot
+  sign for a landlord just because they manage the property.
 fields:
   - Who will sign?: signer_role
     datatype: radio
     choices:
-      - The landlord or landlords, signing for themselves: landlord
+      - One or more landlords signing for themselves: landlord
       - A lawyer for the landlord: lawyer
+      - A tenant: tenant
       - Someone else: other
-  - Did the landlord win a Massachusetts eviction case for unpaid rent only?: rent_judgment
+  - Is a business, trust, estate, or other group filing this form?: filing_for_group
     datatype: yesnoradio
-  - Did the tenant meet all the terms of the judgment?: eligible_judgment
+    show if:
+      variable: signer_role
+      is: landlord
+    help: |
+      Choose No only if each landlord filing this form is a person signing for themselves.
+      You can own a business and still file for yourself if the judgment names you in your own right.
+---
+id: group needs signing help
+event: group_signer_exit
+question: |
+  A person cannot sign here for a group
+subquestion: |
+  An LLC or other company usually needs a lawyer. For a business, trust,
+  or estate, ask the clerk or a lawyer what to do. A lawyer for the landlord
+  can change the choice below.
+
+  ${ action_button_html(url_action('signer_role'), label=word('Change who will sign'), color='info') }
+  % if defined('plaintiff_caption'):
+  If a name is wrong, you can change it. [Edit filing names](${ url_action('plaintiff_caption') }).
+  % endif
+buttons:
+  - Exit: exit
+---
+id: check the judgment
+question: |
+  Does this form fit your case?
+subquestion: |
+  Read the judgment and any later court orders. Count the full amount due,
+  including costs and interest. Rent aid or someone else can pay. Money
+  collected through the court counts too.
+
+  Check all other terms, such as who can stay in the home. Not sure what is
+  still due or if a debt was waived? Ask a lawyer before you sign.
+fields:
+  - Did a Massachusetts court rule for the landlord in a home eviction for unpaid rent only?: rent_judgment
     datatype: yesnoradio
     help: |
-      Choose No if the tenant still owes money or has anything else left to do.
+      Choose No if the eviction was also for a lease violation or another reason.
+  - Has everything due under the judgment been paid or done?: eligible_judgment
+    datatype: yesnoradio
+    show if: rent_judgment
 ---
 id: other options
 event: outside_scope
 question: |
   This form does not fit your case
 subquestion: |
-  Only the landlord or their lawyer can sign. They swear the tenant met all the
-  terms of the judgment. [Read who can sign](https://www.mass.gov/info-details/select-massachusetts-and-federal-court-cases-for-law-about-pages-s).
+  % if signer_role == "tenant":
+  If the judgment or agreement was fully satisfied, the landlord has 14 days to file notice.
+  If the landlord missed that deadline, you can ask the court to find it satisfied.
+  % elif signer_role == "other":
+  A landlord can sign only for themselves. A lawyer can sign for the landlord.
+  % elif not rent_judgment:
+  Ask the clerk which form fits your case. This one is for a court judgment
+  in a home eviction based on unpaid rent alone.
 
-  **Tenants:** Did you meet all the terms of the judgment or agreement?
-  If the landlord missed the 14-day deadline, ask the court to confirm you met the terms.
+  Have an agreement without a court judgment in that kind of case? File notice within
+  14 days after all its terms are met. Ask the clerk how.
+  % else:
+  Come back when the judgment is fully satisfied. File within 14 days after that.
+  If you are unsure when the judgment is satisfied, ask a lawyer.
+  % endif
+
+  % if signer_role == "tenant":
   [Make the tenant's form online](https://courtformsonline.org/ma/forms/petition-to-deem-judgment-satisfied)
   or [get the blank form](https://www.mass.gov/doc/petition-for-judgment-or-agreement-to-be-deemed-satisfied/download).
-
-  **Landlords:** Have an agreement without a court judgment? File a notice within
-  14 days after all its terms are met. Ask the clerk how.
+  % else:
   [Read the court's guide](https://www.mass.gov/info-details/sealing-eviction-court-records).
+  % endif
+buttons:
+  - Exit: exit
+---
+id: choose court department
+question: |
+  Which court entered the judgment?
+subquestion: |
+  Look at the court name on the judgment.
+field: filing_court
+choices:
+  - District Court: district
+  - Housing Court: housing
+  - Boston Municipal Court: bmc
+  - Another court, or I am not sure: other
+---
+id: housing court form
+event: housing_court_form
+question: |
+  Use the Housing Court’s form
+subquestion: |
+  [Open the Housing Court acknowledgment](https://courtforms.jud.state.ma.us/publicforms/HC0014).
+  Fill it out and choose **Save as PDF**. Sign it and file it with the Housing Court that entered the judgment.
+
+  For a home eviction for unpaid rent only, file within 14 days after the judgment is fully satisfied.
+  [Find the form on the Housing Court website](https://www.mass.gov/lists/housing-court-forms).
+buttons:
+  - Exit: exit
+---
+id: other court form
+event: other_court_form
+question: |
+  Check which form your court uses
+subquestion: |
+  This form says “District Court” at the top. Call the clerk of the court that entered your judgment.
+  Ask how to file a notice that the judgment has been paid. For a home eviction for unpaid rent only,
+  file within 14 days after the judgment is fully satisfied.
+
+  [Find your court’s phone number](https://www.mass.gov/courthouse-locator).
+  % if filing_court == "bmc":
+  You can show the clerk the [blank form](https://www.mass.gov/doc/acknowledgment-of-satisfaction-of-judgment/download)
+  linked in the [Trial Court’s guide](https://www.mass.gov/info-details/sealing-eviction-court-records).
+  % endif
 buttons:
   - Exit: exit
 ---
@@ -161,24 +259,37 @@ subquestion: |
   Keep any letters or dashes.
 fields:
   - Name of the court division: court_division
-    hint: Eastern Housing Court
+    hint: Quincy District Court
   - Case number (docket number): docket_number
-  - Date on the judgment: judgment_date
+  - Date the court entered the judgment: judgment_date
     datatype: date
     max: ${ today() }
+    help: |
+      Look for the entry date on the court's list of events in your case (the docket).
+      Ask the clerk if you cannot find it.
 ---
 id: names on the judgment
 question: |
-  Whose names are on the judgment?
+  Which landlords are filing this form?
 subquestion: |
-  Copy one name per line from the judgment. Include business names.
+  Copy names from the judgment, one per line.
+  % if signer_role == "landlord":
+  List only the landlords filing for themselves. Each one must sign their own line.
+  Do not list a co-landlord who is not filing or sign for anyone else.
+  % else:
+  List only the landlords you represent who are filing this form. Use each
+  plaintiff's name as printed on the judgment, including a business name.
+  % endif
+  Then list the tenants the judgment was entered against.
 fields:
-  - Landlords (plaintiffs): plaintiff_caption
+  - Landlords filing this form (plaintiffs): plaintiff_caption
     datatype: area
   - Tenants (defendants): defendant_caption
     datatype: area
 validation code: |
-  if not plaintiff_caption.strip() or not defendant_caption.strip():
+  plaintiff_caption = "\n".join(name.strip() for name in plaintiff_caption.splitlines() if name.strip())
+  defendant_caption = "\n".join(name.strip() for name in defendant_caption.splitlines() if name.strip())
+  if not plaintiff_caption or not defendant_caption:
       validation_error(word("Enter at least one name for each side of the case."))
 continue button field: party_names_done
 ---
@@ -204,18 +315,17 @@ fields:
   - First lawyer's BBO number: first_bbo
     help: |
       Keep any zero at the start.
-    minlength: 6
-    maxlength: 6
   - Will a second lawyer sign?: two_attorneys
     datatype: yesnoradio
   - Second lawyer's full name: second_attorney
     show if: two_attorneys
   - Second lawyer's BBO number: second_bbo
     show if: two_attorneys
-    minlength: 6
-    maxlength: 6
 validation code: |
-  if not (first_bbo.isascii() and first_bbo.isdigit()) or (two_attorneys and not (second_bbo.isascii() and second_bbo.isdigit())):
+  first_bbo = "".join(first_bbo.split())
+  if two_attorneys:
+      second_bbo = "".join(second_bbo.split())
+  if not re.fullmatch(r"[0-9]{6}", first_bbo) or (two_attorneys and not re.fullmatch(r"[0-9]{6}", second_bbo)):
       validation_error(word("Enter the six digits of each lawyer's BBO number."))
 continue button field: attorney_details_done
 ---
@@ -234,6 +344,9 @@ event: review_satisfaction_of_judgment
 question: |
   Review your answers
 review:
+  - Edit: filing_court
+    button: |
+      **Court:** District Court
   - Edit: signer_role
     button: |
       **Who will sign**  
@@ -241,16 +354,24 @@ review:
       Landlord signing for themselves
       % elif signer_role == "lawyer":
       Lawyer for the landlord
+      % elif signer_role == "tenant":
+      A tenant
       % else:
       Someone else
       % endif
+  - Edit: filing_for_group
+    show if: signer_role == "landlord"
+    button: |
+      **A group is filing this form**<br>
+      ${ yesno(filing_for_group) }
   - Edit: rent_judgment
     button: |
-      **Landlord won a Massachusetts eviction case for unpaid rent only**  
+      **Landlord won a Massachusetts home eviction case for unpaid rent only**<br>
       ${ yesno(rent_judgment) }
   - Edit: eligible_judgment
+    show if: rent_judgment
     button: |
-      **Tenant met all the terms of the judgment**  
+      **Everything due under the judgment has been paid or done**<br>
       ${ yesno(eligible_judgment) }
   - Edit: docket_number
     button: |
@@ -258,9 +379,11 @@ review:
       ${ court_division }, ${ docket_number }, entered ${ judgment_date.format() }
   - Edit: plaintiff_caption
     button: |
-      **Landlords and tenants**  
-      ${ ", ".join(plaintiff_caption.splitlines()) }  
-      ${ ", ".join(defendant_caption.splitlines()) }
+      **Landlords filing this form**<br>
+      ${ ", ".join(name.strip() for name in plaintiff_caption.splitlines() if name.strip()) }
+
+      **Tenants named in the judgment**<br>
+      ${ ", ".join(name.strip() for name in defendant_caption.splitlines() if name.strip()) }
   - Edit: first_attorney
     show if: signer_role == "lawyer"
     button: |
@@ -279,17 +402,33 @@ id: signer certification
 question: |
   ${ signer_names[signature_keys.index(i)] }, sign your form
 subquestion: |
-  You swear these statements are true. You can be punished for perjury if you lie on purpose.
+  You swear the judgment is fully satisfied. You can be punished for perjury
+  if you lie on purpose. These are the words you sign on the court form.
 
-  % if signer_role == "landlord":
-  * I am a plaintiff (landlord) in case ${ docket_number }.
-  % else:
-  * I am a lawyer for the plaintiff (landlord) in case ${ docket_number }.
-  % endif
-  * The tenant paid in full and met every other term.
+  ${ plaintiff_oath if signer_role == "landlord" else attorney_oath }
+
+  **Case:** ${ docket_number }<br>
+  **Defendants:** ${ ", ".join(defendant_names) }<br>
+  **Judgment entered:** ${ judgment_date.format() }
 signature: case_signatures[i]
 under: |
   ${ signer_names[signature_keys.index(i)] }
+---
+template: plaintiff_oath
+content: |
+  > I (we) hereby certify under the pains of perjury that:
+  >
+  > I am (we are) the plaintiff(s) in the above-listed small claim or civil action,
+  >
+  > and that the judgment entered by this Court in this matter against the above-listed defendant(s) on the above-listed date has been FULLY SATISFIED.
+---
+template: attorney_oath
+content: |
+  > I (we) hereby certify under the pains of perjury that:
+  >
+  > I am (we are) the attorney(s) for the plaintiff(s) in the above-listed small claim or civil action,
+  >
+  > and that the judgment entered by this Court in this matter against the above-listed defendant(s) on the above-listed date has been FULLY SATISFIED.
 ---
 id: download the acknowledgment
 event: download_satisfaction
@@ -297,6 +436,11 @@ question: |
   Download your form
 subquestion: |
   ${ al_user_bundle.download_list_html() }
+
+  Want to type on the extra sheets? Get them in Word.
+
+  * [Contact sheet](${ contact_sheet['final'].docx.url_for() })
+  * [Certificate of service](${ service_certificate['final'].docx.url_for() })
 
   ${ filing_steps }
 
@@ -307,28 +451,35 @@ content: |
   % if signing_method == "paper":
   **Print and sign.** Each signer signs and dates their own line.
   % if signer_role == "lawyer":
-  Sign next to your BBO number.
+  Sign next to your BBO number. Your printed name is on your contact sheet.
   % endif
   % endif
 
-  **File with the court that made the judgment.** File within 14 days after
-  the tenant has met all the terms. If that time has passed, call the clerk now.
-  Keep a copy.
+  **Fill in the contact sheet.** Add the court's county and each filer's details.
+  If an address is private or unsafe to share, ask the clerk how to protect it
+  before you write it down or send copies. Attach the filled-in pages to the form.
+  [Read the rule on filer details](https://www.mass.gov/supreme-judicial-court-rules/supreme-judicial-court-rule-108-case-and-filer-information-on-papers-filed-in-all-courts).
 
-  **List your contact details.** The form has no space for them. Ask the clerk
-  how to add the county and each filer's details. Give a name, mailing address,
-  phone, and email if they have one. Lawyers must give their work email and firm name, if any.
-  Ask the clerk how to keep a private address safe.
-  [Read the rule about contact details](https://www.mass.gov/supreme-judicial-court-rules/supreme-judicial-court-rule-108-case-and-filer-information-on-papers-filed-in-all-courts).
+  **Send copies.** Send the form and contact sheet to each other party, or to
+  their lawyer if they have one. If a party is in default because they never appeared,
+  ask the clerk if you need to send them a copy. Use a service method the court allows.
+  [Read Rule 5 on sending copies](https://www.mass.gov/rules-of-civil-procedure/civil-procedure-rule-5-service-and-filing-of-pleadings-and-other-papers).
 
-  **Give each other party a copy.** If they have a lawyer, give it to the lawyer.
-  If someone never appeared in court, ask the clerk who needs a copy.
-  Record how, when, and to whom you sent each copy. If you file online, include
-  that signed record, called a **certificate of service**.
-  [Read the rule about copies](https://www.mass.gov/rules-of-civil-procedure/civil-procedure-rule-5-service-and-filing-of-pleadings-and-other-papers).
+  **Record what you sent.** After you send the copies, fill in and sign the
+  certificate of service. Include it if you file online. For paper filing, keep
+  it as proof and file it if required by the court or if someone disputes service.
+  [Read the rule for online filing](https://www.mass.gov/supreme-judicial-court-rules/massachusetts-rules-of-electronic-filing-rule-7-service-of-electronically-filed-documents).
 
-  **To seal the record,** the tenant must ask the court in a separate request.
-  [Read how to seal an eviction record](https://www.mass.gov/info-details/sealing-eviction-court-records).
+  **File with the court that entered the judgment.** File within 14 days after
+  the judgment is fully satisfied. If more than 14 days have passed, file right
+  away. To file online, scan any pages you filled in or signed on paper. Include
+  the contact pages with your signed form. Follow the clerk's directions for
+  adding the certificate. Keep a copy of what you file.
+
+  **Sealing takes a separate request.** After the notice is filed, a party to
+  the case can ask the court to seal the record. The case must be over and all
+  rights to appeal must have ended before the court can seal it under this rule.
+  [Read the court's guide to sealing](https://www.mass.gov/info-details/sealing-eviction-court-records).
 
 ---
 attachment:
@@ -362,6 +513,26 @@ attachment:
     - attorneys2_bbo_number: ${ bar_numbers[1] if signer_role == "lawyer" and len(signer_names) > 1 else "" }
     - attorneys2_signature: ${ case_signatures[signature_keys[1]] if signer_role == "lawyer" and len(signer_names) > 1 and signing_method == "device" else "" }
     - attorneys2_signature_date: ${ case_signature_dates[signature_keys[1]] if signer_role == "lawyer" and len(signer_names) > 1 and signing_method == "device" else "" }
+---
+attachment:
+  name: Filer contact sheet
+  filename: filer_contacts
+  variable name: contact_sheet[i]
+  docx template file: satisfaction_filer_contacts.docx
+  valid formats:
+    - pdf
+    - docx
+  tagged pdf: True
+---
+attachment:
+  name: Certificate of service
+  filename: certificate_of_service
+  variable name: service_certificate[i]
+  docx template file: satisfaction_service_certificate.docx
+  valid formats:
+    - pdf
+    - docx
+  tagged pdf: True
 ---
 attachment:
   name: Filing instructions
