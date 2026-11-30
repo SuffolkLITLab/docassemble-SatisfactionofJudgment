@@ -14,6 +14,13 @@ metadata:
   before_you_start: |
     Have the judgment ready. You will need the parties' names, the court division,
     the docket number, and the date the court entered judgment.
+  when_you_are_finished: |
+    Download the acknowledgment and filing instructions. Sign the acknowledgment,
+    give copies to the other parties, and file it with the court that entered judgment.
+  help_page_url: https://www.mass.gov/info-details/sealing-eviction-court-records
+  help_page_title: Massachusetts court guide to eviction sealing
+  integrated_efiling: False
+  integrated_email_filing: False
   maturity: testing
   estimated_completion_minutes: 10
   estimated_completion_delta: 5
@@ -301,6 +308,9 @@ template: filing_steps
 content: |
   % if signing_method == "paper":
   **Print, sign, and date the form.** Each signer must sign their own line and enter the date they sign.
+  % if signer_role == "lawyer":
+  Each lawyer signs next to their own BBO number.
+  % endif
   % endif
 
   **File the signed form with the court that entered the judgment.**
@@ -308,7 +318,8 @@ content: |
   contact the clerk promptly. Keep a copy for your records.
 
   **Give each other party a copy.** If a party has a lawyer, serve the lawyer.
-  Ask the clerk about proof of service or a party who never appeared.
+  Keep a record of when and how you gave each copy. If you e-file, include
+  a certificate of service. Ask the clerk about a party who never appeared.
   [Read Massachusetts Civil Procedure Rule 5](https://www.mass.gov/rules-of-civil-procedure/civil-procedure-rule-5-service-and-filing-of-pleadings-and-other-papers).
 
   Filing this notice does not seal the case. The tenant can file a separate petition
@@ -355,6 +366,6 @@ attachment:
   valid formats:
     - pdf
   content: |
-    # Filing your acknowledgment of satisfaction
+    **Filing your acknowledgment of satisfaction**
 
     ${ filing_steps }
