@@ -250,7 +250,13 @@ review:
   - Edit: signer_role
     button: |
       **Who will sign**  
-      ${ "Landlord" if signer_role == "landlord" else "Lawyer for the landlord" }
+      % if signer_role == "landlord":
+      Individual landlord
+      % elif signer_role == "lawyer":
+      Lawyer for the landlord
+      % else:
+      Someone else
+      % endif
   - Edit: rent_judgment
     button: |
       **Massachusetts eviction for unpaid rent only**  
@@ -266,8 +272,8 @@ review:
   - Edit: plaintiff_caption
     button: |
       **Landlords and tenants**  
-      ${ plaintiff_caption.replace("\n", ", ") }  
-      ${ defendant_caption.replace("\n", ", ") }
+      ${ ", ".join(plaintiff_caption.splitlines()) }  
+      ${ ", ".join(defendant_caption.splitlines()) }
   - Edit: first_attorney
     show if: signer_role == "lawyer"
     button: |
